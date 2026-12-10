@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar v6 — shrinkage-priced launch radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar <span class="v">v6 · radar-6</span></h1>
+    <p class="sub">Every protocol that records no token, ranked by what its launch would be worth — priced on its trading peers, shrunk by how much those peers can be trusted.</p>
+  </div>
+  <dl class="stats" id="stats"></dl>
+</header>
+
+<section class="controls" id="controls">
+  <label>Search <input id="q" type="search" placeholder="protocol or slug" autocomplete="off"></label>
+  <label>Category <select id="cat"><option value="">All categories</option></select></label>
+  <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+  <label class="check"><input id="wl" type="checkbox"> Watchlist only</label>
+  <label>Sort
+    <select id="sort">
+      <option value="value">Implied value</option>
+      <option value="tvl">TVL</option>
+      <option value="change">7d change</option>
+      <option value="age">Tokenless age</option>
+      <option value="roi">Value per $100 farmed</option>
+    </select>
+  </label>
+  <p class="count" id="count"></p>
+</section>
+
+<main>
+  <section class="board-wrap">
+    <table class="board">
+      <thead><tr>
+        <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+        <th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th>
+        <th class="num">Per $100 farmed</th><th>Launch window</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section class="detail" id="detail" hidden></section>
+
+  <section class="tables">
+    <div>
+      <h2>Comparables — how each category is priced</h2>
+      <p class="note">The shrunk multiple is a credibility-weighted blend of the category's own median MCap/TVL and the global median. Reliability grows with peer count and shrinks with peer disagreement (log-IQR). A lone peer moves the estimate a little, never a lot.</p>
+      <table class="mini">
+        <thead><tr><th>Category</th><th class="num">Peers</th><th class="num">Category median</th><th class="num">Shrunk multiple</th><th class="num">Reliability</th></tr></thead>
+        <tbody id="multiples"></tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Largest live tokens, at market value</h2>
+      <p class="note">Live-token protocols are never ranked — they are the comparables. Their market caps are the market's own prices, not the model's.</p>
+      <table class="mini">
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">Market cap</th><th class="num">MCap/TVL</th></tr></thead>
+        <tbody id="live"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="method">
+    <h2>Methodology — radar-6</h2>
+    <p><strong>Implied value = TVL × shrunk multiple × momentum × stickiness × timing × diversification</strong>, held to 2%–200% of TVL. When the clamp bites, the row says so.</p>
+    <ul>
+      <li><strong>Shrunk multiple.</strong> The category's median MCap/TVL among live-token peers, blended with the global median (0.214) by reliability r = (n ÷ (n + 4)) × (1 ÷ (1 + log-IQR)). Risk Curators has one live peer (API3 at 2.97×), so its 12 watchlist protocols price at 0.447 with 8% reliability — the peer's signal is used, not discarded and not trusted. Categories with no peers price at the global median.</li>
+      <li><strong>Dead tokens excluded.</strong> Sixteen live-token records carry a market cap of zero or less (dead tokens such as Multichain at 0, one at −1). A token with no market price is not a price, so they are left out of the comparables; that moves the global median from 0.169 to 0.214.</li>
+      <li><strong>Momentum.</strong> The week's TVL change, clamped to −40%…+80% first, then weighted 0.5. A +80% week scores 1.4×, a −40% week 0.8×.</li>
+      <li><strong>Stickiness.</strong> 1 − 0.15 × min(|weekly change|, 100%) ÷ 100. A violent week in either direction is hot money, not durable TVL: the snapshot's +4,448% week loses the full 15% here and its momentum is already capped.</li>
+      <li><strong>Timing.</strong> A bell over tokenless age peaking near three years (1,095 days, spread 700): protocols that survived three tokenless years with large TVL carry the most pent-up launch pressure. Very young protocols have not earned a launch; very old ones have likely had their window.</li>
+      <li><strong>Diversification.</strong> 0.92 for one chain, 0.97 for two, 1.00 for three, 1.02 for four, 1.04 for five or more.</li>
+    </ul>
+    <p><strong>Board.</strong> The whole 40-protocol watchlist plus the launch candidates below the $50,000,000 floor that pass the house's own exclusion rule: no token on record, and not a centralised exchange, a bridge, a liquid-staking or restaking product, or a wrapped, staked or versioned product of a token that already trades. <strong>Farm plans</strong> are five steps paced by the estimated launch window (front-load for “Next 3 months”, monthly watch for “12+ months”), sized by TVL. <strong>Value per $100 farmed</strong> is the implied value divided by the plan's capital — the board's second ranking, for farmers who would rather chase the best return per dollar than the biggest launch.</p>
+    <p class="src" id="src"></p>
+  </section>
+</main>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
